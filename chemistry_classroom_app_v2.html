@@ -1,0 +1,644 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ห้องเรียนเคมีของเรา</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun',sans-serif;background:#f0f4f8;min-height:100vh;color:#1a202c}
+  .page{display:none;min-height:100vh}.page.active{display:block}
+  .home-header{background:linear-gradient(135deg,#1a3a6b 0%,#2d6a9f 100%);color:white;padding:2.5rem 2rem;text-align:center}
+  .home-header h1{font-size:2rem;font-weight:700;margin-bottom:0.5rem}
+  .home-header p{font-size:1rem;opacity:0.85}
+  .subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem;padding:2rem;max-width:1100px;margin:0 auto}
+  .subject-card{background:white;border-radius:16px;padding:1.5rem;cursor:pointer;border:2px solid transparent;transition:all 0.2s;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+  .subject-card:hover{border-color:#2d6a9f;transform:translateY(-2px);box-shadow:0 8px 24px rgba(45,106,159,0.18)}
+  .subject-code{font-size:0.8rem;font-weight:600;color:#2d6a9f;background:#e8f0fe;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:0.75rem}
+  .subject-name{font-size:1.05rem;font-weight:600;color:#1a202c;margin-bottom:0.25rem}
+  .subject-class{font-size:0.9rem;color:#64748b}
+  .subject-count{font-size:0.8rem;color:#94a3b8;margin-top:0.5rem}
+  .back-btn{background:none;border:none;color:#2d6a9f;cursor:pointer;font-family:'Sarabun',sans-serif;font-size:1rem;padding:1rem 1.5rem;display:flex;align-items:center;gap:6px}
+  .back-btn:hover{text-decoration:underline}
+  .subject-header{background:linear-gradient(135deg,#1a3a6b,#2d6a9f);color:white;padding:1.5rem 2rem;text-align:center}
+  .subject-header h2{font-size:1.4rem;font-weight:700}
+  .subject-header p{opacity:0.85;font-size:0.95rem}
+  .action-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;padding:2rem;max-width:700px;margin:0 auto}
+  .action-card{background:white;border-radius:16px;padding:2rem;text-align:center;cursor:pointer;border:2px solid transparent;transition:all 0.2s;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+  .action-card:hover{border-color:#2d6a9f;transform:translateY(-3px);box-shadow:0 8px 24px rgba(45,106,159,0.18)}
+  .action-icon{font-size:2.5rem;margin-bottom:0.75rem}
+  .action-title{font-size:1.1rem;font-weight:700;color:#1a202c}
+  .action-desc{font-size:0.85rem;color:#64748b;margin-top:0.25rem}
+  .page-container{max-width:900px;margin:0 auto;padding:1rem}
+  .att-header{background:white;border-radius:12px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+  .field-group{display:flex;flex-direction:column;gap:4px}
+  .field-group label{font-size:0.78rem;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:0.05em}
+  .field-group input{border:1.5px solid #e2e8f0;border-radius:8px;padding:7px 12px;font-family:'Sarabun',sans-serif;font-size:0.9rem;color:#1a202c;outline:none;width:100%}
+  .field-group input:focus{border-color:#2d6a9f}
+  .date-group{display:flex;gap:0.5rem}
+  .date-group select{border:1.5px solid #e2e8f0;border-radius:8px;padding:7px 10px;font-family:'Sarabun',sans-serif;font-size:0.9rem;color:#1a202c;outline:none}
+  .date-group select:focus{border-color:#2d6a9f}
+  .all-present-btn{background:#10b981;color:white;border:none;border-radius:8px;padding:8px 16px;font-family:'Sarabun',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;white-space:nowrap}
+  .all-present-btn:hover{background:#059669}
+  .att-table{background:white;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+  .att-table-header{display:grid;grid-template-columns:50px 1fr 110px;background:#1a3a6b;color:white;padding:0.75rem 1rem;font-size:0.85rem;font-weight:600}
+  .att-row{display:grid;grid-template-columns:50px 1fr 110px;padding:0.6rem 1rem;align-items:center;border-bottom:1px solid #f1f5f9;transition:background 0.15s}
+  .att-row:hover{background:#f8fafc}.att-row:last-child{border-bottom:none}
+  .att-num{font-size:0.85rem;color:#94a3b8;font-weight:600}
+  .att-name{font-size:0.92rem;color:#1a202c}
+  .att-btns{display:flex;gap:4px}
+  .att-btn{border:none;border-radius:6px;padding:5px 10px;font-family:'Sarabun',sans-serif;font-size:0.8rem;font-weight:600;cursor:pointer;transition:all 0.15s}
+  .btn-present{background:#dcfce7;color:#166534}.btn-present:hover,.btn-present.active{background:#10b981;color:white}
+  .btn-leave{background:#fef9c3;color:#854d0e}.btn-leave:hover,.btn-leave.active{background:#eab308;color:white}
+  .btn-absent{background:#fee2e2;color:#991b1b}.btn-absent:hover,.btn-absent.active{background:#ef4444;color:white}
+  .att-footer{background:white;border-radius:12px;padding:1.25rem;margin-top:1rem;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+  .cert-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+  .cert-label{font-size:0.9rem;font-weight:600;color:#1a202c}
+  .cert-input{border:1.5px solid #e2e8f0;border-radius:8px;padding:7px 14px;font-family:'Sarabun',sans-serif;font-size:0.9rem;color:#1a202c;outline:none;min-width:200px}
+  .cert-input:focus{border-color:#2d6a9f}
+  .cert-btn{background:#1a3a6b;color:white;border:none;border-radius:8px;padding:8px 20px;font-family:'Sarabun',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer}
+  .cert-btn:hover{background:#2d6a9f}
+  .edit-btn{background:#f59e0b;color:white;border:none;border-radius:8px;padding:8px 16px;font-family:'Sarabun',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer}
+  .edit-btn:hover{background:#d97706}
+  .clean-container{max-width:600px;margin:0 auto;padding:1.5rem}
+  .clean-card{background:white;border-radius:16px;padding:1.75rem;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+  .clean-card h3{font-size:1.1rem;font-weight:700;color:#1a3a6b;margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+  .clean-person{background:#f8fafc;border-radius:10px;padding:1rem;margin-bottom:0.75rem;display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-end}
+  .person-label{font-size:0.8rem;font-weight:700;color:#64748b;margin-bottom:0.25rem;display:block}
+  .save-clean-btn{background:#1a3a6b;color:white;border:none;border-radius:8px;padding:10px 24px;font-family:'Sarabun',sans-serif;font-size:0.95rem;font-weight:600;cursor:pointer;width:100%;margin-top:1rem}
+  .save-clean-btn:hover{background:#2d6a9f}
+  .success-badge{background:#dcfce7;color:#166534;border-radius:8px;padding:10px 16px;font-weight:600;font-size:0.9rem;text-align:center;margin-top:0.75rem}
+  .dash-container{max-width:1000px;margin:0 auto;padding:1.5rem}
+  .dash-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1.5rem}
+  .dash-card{background:white;border-radius:12px;padding:1.25rem;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.08)}
+  .dash-card .num{font-size:2rem;font-weight:700;margin-bottom:4px}
+  .dash-card .lbl{font-size:0.85rem;color:#64748b}
+  .dash-th{background:#1a3a6b;color:white;padding:0.65rem 1rem;font-size:0.85rem;font-weight:600;text-align:left}
+  .dash-td{padding:0.6rem 1rem;font-size:0.85rem;border-bottom:1px solid #f1f5f9}
+  .dash-row:last-child .dash-td{border-bottom:none}
+  .btn-row{display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.5rem;justify-content:center}
+  .dl-btn{border:none;border-radius:8px;padding:10px 20px;font-family:'Sarabun',sans-serif;font-size:0.9rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px}
+  .dl-btn-print{background:#1a3a6b;color:white}
+  .dl-btn-print:hover{background:#2d6a9f}
+  .dl-btn-html{background:#0f766e;color:white}
+  .dl-btn-html:hover{background:#0d9488}
+  .dl-btn-csv{background:#15803d;color:white}
+  .dl-btn-csv:hover{background:#16a34a}
+  .status-p{background:#dcfce7;color:#166534;padding:2px 10px;border-radius:12px;font-size:0.8rem;font-weight:600}
+  .status-l{background:#fef9c3;color:#854d0e;padding:2px 10px;border-radius:12px;font-size:0.8rem;font-weight:600}
+  .status-a{background:#fee2e2;color:#991b1b;padding:2px 10px;border-radius:12px;font-size:0.8rem;font-weight:600}
+  .status-n{background:#f1f5f9;color:#64748b;padding:2px 10px;border-radius:12px;font-size:0.8rem;font-weight:600}
+  .sum-item{display:flex;align-items:center;gap:6px;font-weight:600}
+  .dot-p{width:10px;height:10px;border-radius:50%;background:#10b981;display:inline-block}
+  .dot-l{width:10px;height:10px;border-radius:50%;background:#eab308;display:inline-block}
+  .dot-a{width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block}
+  .dot-n{width:10px;height:10px;border-radius:50%;background:#94a3b8;display:inline-block}
+  @media print{
+    .back-btn,.btn-row,.no-print{display:none!important}
+    body{background:white}
+    .dash-card{box-shadow:none;border:1px solid #ddd}
+  }
+</style>
+</head>
+<body>
+
+<div id="page-home" class="page active">
+  <div class="home-header">
+    <h1>🧪 ห้องเรียนเคมีของเรา</h1>
+    <p>ระบบเช็คชื่อและเวรทำความสะอาด</p>
+  </div>
+  <div class="subject-grid" id="subjectGrid"></div>
+  <div style="text-align:center;padding:1rem 2rem 2rem">
+    <button onclick="showDashboard()" style="background:#1a3a6b;color:white;border:none;border-radius:10px;padding:12px 28px;font-family:'Sarabun',sans-serif;font-size:1rem;font-weight:600;cursor:pointer">
+      📊 สรุป Dashboard ทุกรายวิชา
+    </button>
+  </div>
+</div>
+
+<div id="page-subject" class="page">
+  <button class="back-btn" onclick="goHome()">← กลับหน้าหลัก</button>
+  <div class="subject-header">
+    <h2 id="subj-name"></h2>
+    <p id="subj-code"></p>
+  </div>
+  <div class="action-grid">
+    <div class="action-card" onclick="goAttendance()">
+      <div class="action-icon">✅</div>
+      <div class="action-title">เวรเช็คชื่อ</div>
+      <div class="action-desc">บันทึกการเข้าเรียน มา ลา ขาด</div>
+    </div>
+    <div class="action-card" onclick="goCleaning()">
+      <div class="action-icon">🧹</div>
+      <div class="action-title">เวรทำความสะอาด</div>
+      <div class="action-desc">บันทึกผู้รับผิดชอบทำความสะอาด</div>
+    </div>
+  </div>
+</div>
+
+<div id="page-attendance" class="page">
+  <button class="back-btn no-print" onclick="goSubject()">← กลับเลือกประเภท</button>
+  <div class="page-container">
+    <div class="att-header">
+      <div style="font-size:1rem;font-weight:700;color:#1a3a6b;margin-bottom:1rem" id="att-title"></div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:0.75rem;align-items:flex-end">
+        <div class="field-group" style="flex:1;min-width:180px">
+          <label>ผู้รับผิดชอบ คนที่ 1 - ชื่อ-สกุล</label>
+          <input type="text" id="duty1-name" placeholder="ชื่อ-สกุล" oninput="autoSave()">
+        </div>
+        <div class="field-group" style="width:70px">
+          <label>เลขที่</label>
+          <input type="text" id="duty1-num" placeholder="เลขที่" oninput="autoSave()">
+        </div>
+        <div class="field-group" style="flex:1;min-width:180px">
+          <label>ผู้รับผิดชอบ คนที่ 2 - ชื่อ-สกุล</label>
+          <input type="text" id="duty2-name" placeholder="ชื่อ-สกุล" oninput="autoSave()">
+        </div>
+        <div class="field-group" style="width:70px">
+          <label>เลขที่</label>
+          <input type="text" id="duty2-num" placeholder="เลขที่" oninput="autoSave()">
+        </div>
+        <button class="all-present-btn" onclick="markAllPresent()">✓ มาทั้งหมด</button>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap">
+        <div class="field-group">
+          <label>วัน เดือน ปี</label>
+          <div class="date-group">
+            <select id="att-day" onchange="autoSave()"><option value="">วัน</option></select>
+            <select id="att-month" onchange="autoSave()">
+              <option value="">เดือน</option>
+              <option>มกราคม</option><option>กุมภาพันธ์</option><option>มีนาคม</option>
+              <option>เมษายน</option><option>พฤษภาคม</option><option>มิถุนายน</option>
+              <option>กรกฎาคม</option><option>สิงหาคม</option><option>กันยายน</option>
+              <option>ตุลาคม</option><option>พฤศจิกายน</option><option>ธันวาคม</option>
+            </select>
+            <select id="att-year" onchange="autoSave()"><option value="">ปี</option></select>
+          </div>
+        </div>
+        <div id="att-summary-bar" style="flex:1;display:flex;gap:1rem;padding:0.75rem 1rem;background:#f8fafc;border-radius:8px;border:1px solid #e2e8f0;font-size:0.85rem;flex-wrap:wrap"></div>
+      </div>
+    </div>
+    <div class="att-table">
+      <div class="att-table-header">
+        <div>ที่</div><div>ชื่อ-สกุล</div><div>สถานะ</div>
+      </div>
+      <div id="att-list"></div>
+    </div>
+    <div class="att-footer">
+      <div class="cert-row">
+        <span class="cert-label">🔏 การรับรองจากหัวหน้า :</span>
+        <input class="cert-input" type="text" id="cert-name" placeholder="ชื่อหัวหน้าห้อง / ผู้รับรอง" oninput="autoSave()">
+        <button class="cert-btn" id="cert-btn" onclick="certify()">รับรอง</button>
+        <button class="edit-btn" id="edit-btn" onclick="editMode()" style="display:none">✏️ แก้ไข</button>
+      </div>
+      <div id="cert-status" style="margin-top:0.5rem;font-size:0.85rem;color:#10b981;font-weight:600"></div>
+    </div>
+  </div>
+</div>
+
+<div id="page-cleaning" class="page">
+  <button class="back-btn no-print" onclick="goSubject()">← กลับเลือกประเภท</button>
+  <div class="clean-container">
+    <div style="font-size:1rem;font-weight:700;color:#1a3a6b;margin-bottom:1rem;text-align:center" id="clean-title"></div>
+    <div class="clean-card">
+      <h3>🧹 รายชื่อผู้เวรทำความสะอาด</h3>
+      <div class="field-group" style="margin-bottom:1rem">
+        <label>วัน เดือน ปี</label>
+        <div class="date-group">
+          <select id="cl-day" onchange="saveClean()"><option value="">วัน</option></select>
+          <select id="cl-month" onchange="saveClean()">
+            <option value="">เดือน</option>
+            <option>มกราคม</option><option>กุมภาพันธ์</option><option>มีนาคม</option>
+            <option>เมษายน</option><option>พฤษภาคม</option><option>มิถุนายน</option>
+            <option>กรกฎาคม</option><option>สิงหาคม</option><option>กันยายน</option>
+            <option>ตุลาคม</option><option>พฤศจิกายน</option><option>ธันวาคม</option>
+          </select>
+          <select id="cl-year" onchange="saveClean()"><option value="">ปี</option></select>
+        </div>
+      </div>
+      <div id="clean-persons"></div>
+      <button class="save-clean-btn" onclick="saveClean(true)">💾 บันทึกเวรทำความสะอาด</button>
+      <div id="clean-status"></div>
+    </div>
+  </div>
+</div>
+
+<div id="page-dashboard" class="page">
+  <button class="back-btn no-print" onclick="goHome()">← กลับหน้าหลัก</button>
+  <div class="dash-container">
+    <div style="font-size:1.3rem;font-weight:700;color:#1a3a6b;margin-bottom:1rem;text-align:center">📊 Dashboard สรุปภาพรวม</div>
+    <div class="btn-row no-print">
+      <button class="dl-btn dl-btn-print" onclick="window.print()">🖨️ พิมพ์ / Print PDF</button>
+      <button class="dl-btn dl-btn-html" onclick="downloadHTML()">⬇️ ดาวน์โหลด HTML</button>
+      <button class="dl-btn dl-btn-csv" onclick="downloadCSV()">⬇️ ดาวน์โหลด CSV (Excel)</button>
+    </div>
+    <div id="dash-content"></div>
+  </div>
+</div>
+
+<script>
+const SUBJECTS=[
+  {id:'s1',code:'ว31229',name:'เคมีอนินทรีย์',class:'ม.4/2',students:['นายวรพงษ์ พิมพ์สุข','นายกฤศกร บรรเทา','นายกุลธวัช วิเศษสุนทร','นายจิรายุ จันทาคีรี','นายณฐกร ไก่แก้ว','นายณัฐดนัย ผาณิบุศย์','นายพรมงคล รักธงชัย','นายภัทรนนท์ มะหิศวร','นายวรพัฒน์ ทองชมภู','นายอนิวัฒ ศิริแสง','นายธนวัฒน์ อุราชา','นายธีรพล ผลเรือง','นายวัชชิรวัช จวบลาภ','นายกิตติณัฏฐ์ คูณสวัสดิ์','นายจิรายุ วงศ์พงษ์คำ','นายปวริศ ฟ้องเสียง','นายพัทธดนย์ สายศรี','นายสุรพิชญ์ ลุนหล้า','นายประยุทธ์ เจนธนานันท์','น.ส.กัลย์สุดา ผิวเหลือง','น.ส.ฉัตรสิรยากร โคตรชมภู','น.ส.ณหทัย โรจพัฒนา','น.ส.ธิติกาญจน์ สุทธจรรยา','น.ส.พนัชกรณ์ พรหมจักร','น.ส.พิมพ์รภัทร์ วรสวัสดิ์','น.ส.จิรัชญา คำศรี','น.ส.บุญธิดาพร ศรีสุระ','น.ส.รินรดา สุวรรณรินทร์','น.ส.หนึ่งธิดา พยัคชาติ','น.ส.กัญญารัตน์ จันทะโพรี','น.ส.นัฏฐณิชา กามะพร','น.ส.ชุติกานต์ โคตรชมภู','น.ส.เขมจิรา ปัตทะนนท์','น.ส.ณัฐนรี พินธะ','น.ส.สิริรัตน์ โคตรชมภู','น.ส.ชญานิษฎ์ หลักคำ','น.ส.รมย์ธีรา ประเสริฐสกุล','น.ส.ดลกนก บริสุทธิ์อมร','น.ส.กวินธิดา เหมะชัย','น.ส.ณัฐชยา งามชื่น']},
+  {id:'s2',code:'ว32221',name:'เคมี 3',class:'ม.5/9',students:['นายพระธรรม หัสดี','นายธเนศ ปานิเสน','นายธราดล พะละมาตย์','นายภานุพงษ์ วงษ์แดง','นายปัญญากร โคตรชมภู','นายทินภัทร นราวิศิษฎ์วงศ์','นายจักรภัทร อาจไพรินทร์','นายคมกฤษ วงคำ','นายญาณวุฒิ ประวันจะ','นายอันดา กำเนิดเวช','นายพงศพัศ แก้วตรัยรัตน์','นายภัทร์นรินท์ อาสาพนม','นายภูมิรพี มารมย์','นายภูริภัทร โพธิ์สิทธิ์','นายมนัญชัย สุนทรชัย','นายสุกฤษฎิ์ สุพันธมาตย์','นายสุพศิน สลีสองสม','นายรัฐศาสตร์ นาเมืองรักษ์','น.ส.พิชชาภา พรมสุข','น.ส.ปวีณ์นุช ทองมนต์','น.ส.กัญญา ราชครุฑ','น.ส.ชนิตา โพธิเสน','น.ส.ณัชชานันท์ ชัยวุฒิ','น.ส.สุชัญญา ลาภานิช','น.ส.ณัฐชยา ไชยรัตน์','น.ส.กัลยา ใจเบา','น.ส.ธิดาพร พิมพ์มาตย์','น.ส.มุฑิตา มาลาศรี','น.ส.ธชกช จิระวัฒนผลิน','น.ส.ทรัพย์ทวี สนองผัน','น.ส.พิชญธิดา อินทา','น.ส.กฤตพร คำจันทร์','น.ส.นิชานันท์ คุณบุราณ','น.ส.พลอยชมพู สุวรรณชัยรบ','น.ส.ขวัญชนก กายแก้ว','น.ส.จีรนันท์ นันทะมีชัย','น.ส.ธิดารัตน์ ศรีโน','น.ส.พัชรพร โหตะรัตน์','น.ส.รัตนาพร ศรีพนม','น.ส.ศรัญญา พิมรส','น.ส.ศศิวิมล จริงวาจา']},
+  {id:'s3',code:'ว32221',name:'เคมี 3',class:'ม.5/12',students:['นายกฤษฎายุทธ บุดดาศรี','นายชนม์พิพัฒน์ ไหลมนู','นายภูวนัย เลาเลิศ','นายศุภกร นิธิธนะเกียรติ','นายศุภชัย สุมะลัด','นายเทพนิมิตร คำวิชิต','นายศุภวิชญ์ กนกเพ็ชร','นายสืบตระกูล สะวิสัย','นายทศเทพ มั่นมงคล','นายพีระพันธ์ หุตะริน','นายภาคินร์ นามบุรี','นายเนติธร พิมพ์มหา','นายศรายุทธ มณีสวาท','นายกิตติปกรณ์ ทานาค','นายเจริญพงษ์ ระงับพยัญ','นายธีรศักดิ์ ศิริเชษฐ','นายวัฒนศักดิ์ บุตรเสน','นายเศรษฐโชค สมปิตตะ','นายสุวรรณสาม วิริยะ','น.ส.ณัฏฐพร สุขวิญญา','น.ส.ภัทราภรณ์ บรรหาร','น.ส.ชาลิสา สุทธิ','น.ส.สุพิชชา โคตรชมภู','น.ส.ณญาดา เพ็ญกุลกิจ','น.ส.นันท์นภัส สุพรมวัน','น.ส.อนัญญา สุปะรัตน์','น.ส.นลินทิพย์ เคนคำภา','น.ส.มนัสนันท์ ชาวสวน','น.ส.อรอุมา คุธินาคุณ','น.ส.สุวิชา นาจารย์','น.ส.จิรประภา ประดิษฐ์ศิลป์','น.ส.น้ำฝน อุทุมวิเศษ','น.ส.ณัฐฐาภรณ์ จันทะแพง','น.ส.พิชญธิดา ชัยอามาตย์','น.ส.พิยดา โคตวิทย์','น.ส.รุ้งทิพย์ บุญพาด','น.ส.ภาวิดา ไพรศรี','น.ส.ญาณิกา ปัตตานี','น.ส.ธมลวรรณ ลือดี','น.ส.นิศารัตน์ เรืองศรี','น.ส.ฟาริดา ขวาซุย']},
+  {id:'s4',code:'ว32234',name:'สถิติสำหรับวิจัยเบื้องต้น',class:'ม.5/16',students:['นายปัญณโชติ นามศรี','นายธนอนันต์ พงษากลาง','นายณภัทร เวียงทัด','นายชวกร ชัยเพชร','นายปรีดิยธร บุญยณกุล','นายธิติพนธ์ สุทธจรรยา','นายสัญญพงศ์ ตันติศิริปรีชา','นายเขมชาติ เทียบสา','นายชินทัศน์ พรมวงศา','นายธนดล ศักดิ์ประภากร','นายวีรภัทร วงษาเสนา','นายธีรวีร์ พัฒนะพันธ์','นายศุภวิชญ์ เหล่าศรีนาท','น.ส.นพภัสสร กิจประเสริฐ','น.ส.โชติกา ปิ่นแก้ว','น.ส.เบญญาภา กันธินาม','น.ส.ณัฐฑิชา สุพานพิมพ์','น.ส.จิราภรณ์ วรคันธ์','น.ส.ธนศตพร ตุงชีพ','น.ส.เนรัญชลา พานแก้วชูวงศ์','น.ส.จิดาภา ภาณุมาศ','น.ส.ญาณิศา มณีศิริรัตน์','น.ส.พิชชาภา เคณาอุประ','น.ส.อรปรียา บุญพูน','น.ส.อาภากร ทองเภ้า','น.ส.พรปวีณ์ สุวรรณเกษี','น.ส.รัตนาภรณ์ คิดชัย','น.ส.กัลยวรรธน์ มลาไวย์','น.ส.กรัณฑรัตน์ เวฬุวันใน','น.ส.อัจฉริยา อินทะขีนี']},
+  {id:'s5',code:'ว33222',name:'เคมีเพิ่มเติม 5',class:'ม.6/1',students:['นายพัชรชัย แก้วรินทร์','นายสุภิวัฒน์ พรมเมือง','นายสถิตคุณ ศรีหามาตร์','นายทัตเทพ ตาตินิจ','นายวิษณุ แสงเรณู','นายภรัณยู สุวรรณคีรี','นายหิรัญ ชินคำ','นายชาญชล นิยะนุช','นายนาบุญ มณีทอน','นายธีรเมท ชลเทพ','นายเตชัส บุญศรี','นายทรัพย์สถิต หาไชย','นายธนพัฒิ โฮมชัย','นายภูริมาศ อินทรา','น.ส.พัชรจิรา แตงอุทัย','น.ส.ชุติกาญจน์ มาลาศรี','น.ส.วริศรา เนื่องชมภู','น.ส.ธนิดา แข็งสง่า','น.ส.ธัญพิชชา แก้วอุ่น','น.ส.นิตยา จันทร์หอม','น.ส.พรรณปพร เตนากุล','น.ส.รัฐณียา สุขพรหมมา','น.ส.วาริศา ภูแข่งหมอก','น.ส.อรวรา สีอ่อน','น.ส.ปัญญาพร วิชัยตุง','น.ส.สวรินทร์ นันทบุตร','น.ส.ชาลิสา ยาตาล','น.ส.ชลดา จันทะราช','น.ส.ปรียาภัทร ดาจง','น.ส.แพรวา นนทปัญญา','น.ส.วรพิชชา แสงสว่าง','น.ส.สุธีร์ธิดา หลักคำ','น.ส.สิรินรัตน์ จันทร์วิจิตร','น.ส.ศุภพิชญ์ ภูวิทูรวัฒนเมธี','น.ส.กมลวรรณ เนียมคำ','น.ส.กันติยา คล้อยจันทึก','น.ส.นวกร ดำรงค์','น.ส.ปิยะนุช แพน้อย','น.ส.วิจิตรา วงค์หาริมาตย์','น.ส.สิริกร สีตะนาถ']},
+  {id:'s6',code:'ว33225',name:'เคมีอินทรีย์ขั้นสูง',class:'ม.6/2',students:['นายกัลยกฤต ศรีตะวัน','นายอัฑฒ์ชนะพล พูนลาภเดชา','นายอิสระ วงษ์สมบัติ','นายอัษฎาวุธ พิสัยพันธ์','นายธนภัทร ทองมาก','นายณัฐโชติ ธนพงศ์ภู่มาลัย','นายวรกฤต อิฐถารัตน์','นายภัทรกร มอระนัย','นายคุณภัทร ทองสงค์','น.ส.กรสุภัค แพงสวัสดิ์','น.ส.ณัฐพรรณ พลเยี่ยม','น.ส.วรารัตน์ ศรีทอง','น.ส.วิสสุตา ชาลี','น.ส.ชลิตา เหลืองทินกรณ์','น.ส.พรรณกร เตนากุล','น.ส.สุนิษา โคตรชมภู','น.ส.วรกานต์ ชัยจันทร์','น.ส.จิรชญา ปะมัทธะ','น.ส.ชุติญา พรมนิวาส','น.ส.นันท์นภัส ขจรเกียรติผดุง','น.ส.ธนภรณ์ อินมะตูม','น.ส.แพรวา กองกรม','น.ส.กณิกา นิลเกตุ','น.ส.จุฑามาศ เชื้อพระคา','น.ส.นุชิตา สูญฤทธิ์','น.ส.งามจันทร์ จันทร์งาม','น.ส.เกวลี หาระคุณ','น.ส.ธนัญญา ช่อมะลิ','น.ส.ลออรัตน์ วิเศษสุนทร','น.ส.ชุติมา กูลาสัย','น.ส.ธีรนาฎ หงษ์ตะใน','น.ส.กัญญาวีร์ ลอยศรี','น.ส.จินตนา โยทะคง','น.ส.ณัชชา ศรีพลเงิน','น.ส.ณัฐธิดา ขุนสัตย์','น.ส.วรกานต์ แสงกล้า','น.ส.วรรณวิษา บุญชู','น.ส.ศิรินทร์ทิพย์ อุ่นอุรา','น.ส.สุภาพร แสงเพ็ชร']}
+];
+
+let state={};
+let currentSubject=null;
+let attLocked=false;
+
+function getKey(sid,type){return 'chem_'+sid+'_'+type;}
+function loadState(){
+  SUBJECTS.forEach(s=>{
+    let att=JSON.parse(localStorage.getItem(getKey(s.id,'att'))||'{}');
+    let clean=JSON.parse(localStorage.getItem(getKey(s.id,'clean'))||'{}');
+    state[s.id]={att,clean};
+  });
+}
+function saveAttState(){localStorage.setItem(getKey(currentSubject.id,'att'),JSON.stringify(state[currentSubject.id].att));}
+function saveCleanState(){localStorage.setItem(getKey(currentSubject.id,'clean'),JSON.stringify(state[currentSubject.id].clean));}
+
+function buildHome(){
+  const grid=document.getElementById('subjectGrid');
+  grid.innerHTML='';
+  SUBJECTS.forEach(s=>{
+    const card=document.createElement('div');
+    card.className='subject-card';
+    card.innerHTML=`<div class="subject-code">${s.code}</div>
+      <div class="subject-name">${s.name}</div>
+      <div class="subject-class">${s.class}</div>
+      <div class="subject-count">จำนวนนักเรียน ${s.students.length} คน</div>`;
+    card.onclick=()=>{currentSubject=s;showSubject();};
+    grid.appendChild(card);
+  });
+}
+
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function goHome(){showPage('page-home');}
+function showSubject(){
+  document.getElementById('subj-name').textContent=currentSubject.name+' ('+currentSubject.code+')';
+  document.getElementById('subj-code').textContent=currentSubject.class;
+  showPage('page-subject');
+}
+function goSubject(){showPage('page-subject');}
+
+function buildDateSelects(dayId,yearId){
+  const dayEl=document.getElementById(dayId);
+  const yearEl=document.getElementById(yearId);
+  dayEl.innerHTML='<option value="">วัน</option>';
+  for(let i=1;i<=31;i++) dayEl.innerHTML+=`<option>${i}</option>`;
+  yearEl.innerHTML='<option value="">ปี</option>';
+  const y=new Date().getFullYear()+543;
+  for(let i=y;i>=y-5;i--) yearEl.innerHTML+=`<option>${i}</option>`;
+}
+
+function goAttendance(){
+  buildDateSelects('att-day','att-year');
+  const s=currentSubject;
+  document.getElementById('att-title').textContent=s.name+' ('+s.code+') '+s.class;
+  const att=state[s.id].att;
+  document.getElementById('duty1-name').value=att.duty1Name||'';
+  document.getElementById('duty1-num').value=att.duty1Num||'';
+  document.getElementById('duty2-name').value=att.duty2Name||'';
+  document.getElementById('duty2-num').value=att.duty2Num||'';
+  if(att.day) document.getElementById('att-day').value=att.day;
+  if(att.month) document.getElementById('att-month').value=att.month;
+  if(att.year) document.getElementById('att-year').value=att.year;
+  document.getElementById('cert-name').value=att.certName||'';
+  attLocked=att.certified||false;
+  document.getElementById('cert-btn').style.display=attLocked?'none':'inline-block';
+  document.getElementById('edit-btn').style.display=attLocked?'inline-block':'none';
+  document.getElementById('cert-status').textContent=attLocked?('✅ รับรองโดย: '+att.certName):'';
+  setAttLock(attLocked);
+  buildAttList();
+  updateSummary();
+  showPage('page-attendance');
+}
+
+function setAttLock(locked){
+  ['duty1-name','duty1-num','duty2-name','duty2-num','att-day','att-month','att-year','cert-name'].forEach(id=>{
+    const el=document.getElementById(id);if(el) el.disabled=locked;
+  });
+  document.querySelectorAll('.att-btn').forEach(b=>b.disabled=locked);
+  document.querySelector('.all-present-btn').disabled=locked;
+}
+
+function buildAttList(){
+  const s=currentSubject;
+  const att=state[s.id].att;
+  const list=document.getElementById('att-list');
+  list.innerHTML='';
+  s.students.forEach((name,i)=>{
+    const status=att['s'+i]||'';
+    const row=document.createElement('div');
+    row.className='att-row';
+    row.innerHTML=`<div class="att-num">${i+1}</div>
+      <div class="att-name">${name}</div>
+      <div class="att-btns">
+        <button class="att-btn btn-present${status==='มา'?' active':''}" onclick="setStatus(${i},'มา',this)">มา</button>
+        <button class="att-btn btn-leave${status==='ลา'?' active':''}" onclick="setStatus(${i},'ลา',this)">ลา</button>
+        <button class="att-btn btn-absent${status==='ขาด'?' active':''}" onclick="setStatus(${i},'ขาด',this)">ขาด</button>
+      </div>`;
+    list.appendChild(row);
+  });
+  if(attLocked) document.querySelectorAll('.att-btn').forEach(b=>b.disabled=true);
+}
+
+function setStatus(idx,status,btn){
+  if(attLocked) return;
+  const s=currentSubject;
+  const att=state[s.id].att;
+  att['s'+idx]=status;
+  btn.closest('.att-btns').querySelectorAll('.att-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  updateSummary();
+  saveAttState();
+}
+
+function markAllPresent(){
+  if(attLocked) return;
+  const s=currentSubject;
+  const att=state[s.id].att;
+  s.students.forEach((_,i)=>{att['s'+i]='มา';});
+  buildAttList();updateSummary();saveAttState();
+}
+
+function updateSummary(){
+  const s=currentSubject;
+  const att=state[s.id].att;
+  let p=0,l=0,a=0,n=0;
+  s.students.forEach((_,i)=>{
+    const st=att['s'+i];
+    if(st==='มา') p++;else if(st==='ลา') l++;else if(st==='ขาด') a++;else n++;
+  });
+  document.getElementById('att-summary-bar').innerHTML=`
+    <span class="sum-item"><span class="dot-p"></span>มา: ${p}</span>
+    <span class="sum-item"><span class="dot-l"></span>ลา: ${l}</span>
+    <span class="sum-item"><span class="dot-a"></span>ขาด: ${a}</span>
+    <span class="sum-item"><span class="dot-n"></span>ยังไม่เช็ค: ${n}</span>`;
+}
+
+function autoSave(){
+  if(attLocked) return;
+  const s=currentSubject;
+  const att=state[s.id].att;
+  att.duty1Name=document.getElementById('duty1-name').value;
+  att.duty1Num=document.getElementById('duty1-num').value;
+  att.duty2Name=document.getElementById('duty2-name').value;
+  att.duty2Num=document.getElementById('duty2-num').value;
+  att.day=document.getElementById('att-day').value;
+  att.month=document.getElementById('att-month').value;
+  att.year=document.getElementById('att-year').value;
+  saveAttState();
+}
+
+function certify(){
+  const name=document.getElementById('cert-name').value.trim();
+  if(!name){alert('กรุณากรอกชื่อผู้รับรอง');return;}
+  const s=currentSubject;
+  const att=state[s.id].att;
+  att.certName=name;att.certified=true;
+  attLocked=true;saveAttState();
+  document.getElementById('cert-btn').style.display='none';
+  document.getElementById('edit-btn').style.display='inline-block';
+  document.getElementById('cert-status').textContent='✅ รับรองโดย: '+name;
+  setAttLock(true);
+}
+
+function editMode(){
+  const s=currentSubject;
+  state[s.id].att.certified=false;
+  attLocked=false;saveAttState();
+  document.getElementById('cert-btn').style.display='inline-block';
+  document.getElementById('edit-btn').style.display='none';
+  document.getElementById('cert-status').textContent='';
+  setAttLock(false);buildAttList();
+}
+
+function goCleaning(){
+  buildDateSelects('cl-day','cl-year');
+  document.getElementById('clean-title').textContent=currentSubject.name+' ('+currentSubject.code+') '+currentSubject.class;
+  const clean=state[currentSubject.id].clean;
+  const cp=document.getElementById('clean-persons');
+  cp.innerHTML='';
+  for(let i=1;i<=3;i++){
+    cp.innerHTML+=`<div class="clean-person">
+      <div>
+        <span class="person-label">คนที่ ${i}</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div class="field-group"><label>ชื่อ-สกุล</label><input type="text" id="cl-name${i}" placeholder="ชื่อ-สกุล" value="${clean['name'+i]||''}" oninput="saveClean()" style="min-width:200px"></div>
+          <div class="field-group"><label>เลขที่</label><input type="text" id="cl-num${i}" placeholder="เลขที่" value="${clean['num'+i]||''}" oninput="saveClean()" style="width:70px"></div>
+        </div>
+      </div>
+    </div>`;
+  }
+  if(clean.day) document.getElementById('cl-day').value=clean.day;
+  if(clean.month) document.getElementById('cl-month').value=clean.month;
+  if(clean.year) document.getElementById('cl-year').value=clean.year;
+  document.getElementById('clean-status').innerHTML=clean.saved?'<div class="success-badge">✅ บันทึกเวรทำความสะอาดแล้ว</div>':'';
+  showPage('page-cleaning');
+}
+
+function saveClean(showMsg){
+  const s=currentSubject;
+  const clean=state[s.id].clean;
+  for(let i=1;i<=3;i++){
+    const ne=document.getElementById('cl-name'+i);
+    const nue=document.getElementById('cl-num'+i);
+    if(ne) clean['name'+i]=ne.value;
+    if(nue) clean['num'+i]=nue.value;
+  }
+  clean.day=document.getElementById('cl-day').value;
+  clean.month=document.getElementById('cl-month').value;
+  clean.year=document.getElementById('cl-year').value;
+  if(showMsg){clean.saved=true;document.getElementById('clean-status').innerHTML='<div class="success-badge">✅ บันทึกเวรทำความสะอาดแล้ว</div>';}
+  saveCleanState();
+}
+
+function buildDashData(){
+  let totalP=0,totalL=0,totalA=0,totalN=0;
+  const subjects=[];
+  SUBJECTS.forEach(s=>{
+    const att=state[s.id].att;
+    const clean=state[s.id].clean;
+    let p=0,l=0,a=0,n=0;
+    const rows=[];
+    s.students.forEach((name,i)=>{
+      const st=att['s'+i]||'-';
+      if(st==='มา') p++;else if(st==='ลา') l++;else if(st==='ขาด') a++;else n++;
+      rows.push({num:i+1,name,status:st});
+    });
+    totalP+=p;totalL+=l;totalA+=a;totalN+=n;
+    const dateStr=(att.day&&att.month&&att.year)?att.day+' '+att.month+' '+att.year:'ยังไม่กรอกวันที่';
+    const certStr=att.certified?('✅ '+att.certName):'⏳ ยังไม่รับรอง';
+    let cleanNames=[];
+    if(clean.saved){for(let i=1;i<=3;i++){if(clean['name'+i]) cleanNames.push(clean['name'+i]+' ('+clean['num'+i]+')');}}
+    subjects.push({s,att,clean,p,l,a,n,dateStr,certStr,cleanNames,rows});
+  });
+  return {totalP,totalL,totalA,totalN,subjects};
+}
+
+function showDashboard(){
+  const {totalP,totalL,totalA,totalN,subjects}=buildDashData();
+  const content=document.getElementById('dash-content');
+  let html=`<div class="dash-grid" style="margin-bottom:1.5rem">
+    <div class="dash-card"><div class="num" style="color:#10b981">${totalP}</div><div class="lbl">มา (ทุกวิชา)</div></div>
+    <div class="dash-card"><div class="num" style="color:#eab308">${totalL}</div><div class="lbl">ลา (ทุกวิชา)</div></div>
+    <div class="dash-card"><div class="num" style="color:#ef4444">${totalA}</div><div class="lbl">ขาด (ทุกวิชา)</div></div>
+    <div class="dash-card"><div class="num" style="color:#94a3b8">${totalN}</div><div class="lbl">ยังไม่เช็ค</div></div>
+  </div>`;
+  subjects.forEach(({s,att,clean,p,l,a,n,dateStr,certStr,cleanNames,rows})=>{
+    let cleanStr=cleanNames.length?cleanNames.join(', '):'ยังไม่บันทึก';
+    let rowsHtml=rows.map(r=>{
+      let badge='<span class="status-n">-</span>';
+      if(r.status==='มา') badge='<span class="status-p">มา</span>';
+      else if(r.status==='ลา') badge='<span class="status-l">ลา</span>';
+      else if(r.status==='ขาด') badge='<span class="status-a">ขาด</span>';
+      return `<tr class="dash-row"><td class="dash-td">${r.num}</td><td class="dash-td">${r.name}</td><td class="dash-td">${badge}</td></tr>`;
+    }).join('');
+    html+=`<div style="margin-bottom:2rem">
+      <div style="background:#1a3a6b;color:white;border-radius:12px 12px 0 0;padding:0.85rem 1.25rem;font-weight:700;font-size:1rem">
+        ${s.name} (${s.code}) — ${s.class}
+      </div>
+      <div style="background:white;border-radius:0 0 12px 12px;padding:1rem 1.25rem;box-shadow:0 1px 4px rgba(0,0,0,0.08)">
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;font-size:0.85rem">
+          <span>📅 ${dateStr}</span><span>|</span><span>${certStr}</span>
+          <span>|</span><span>ผู้รับผิดชอบ: ${att.duty1Name||'-'} / ${att.duty2Name||'-'}</span>
+        </div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem">
+          <div style="background:#dcfce7;color:#166534;border-radius:8px;padding:8px 16px;font-weight:700;font-size:0.9rem">มา ${p} คน</div>
+          <div style="background:#fef9c3;color:#854d0e;border-radius:8px;padding:8px 16px;font-weight:700;font-size:0.9rem">ลา ${l} คน</div>
+          <div style="background:#fee2e2;color:#991b1b;border-radius:8px;padding:8px 16px;font-weight:700;font-size:0.9rem">ขาด ${a} คน</div>
+          <div style="background:#f1f5f9;color:#64748b;border-radius:8px;padding:8px 16px;font-weight:700;font-size:0.9rem">ยังไม่เช็ค ${n} คน</div>
+        </div>
+        <div style="font-size:0.85rem;margin-bottom:0.75rem;color:#374151"><strong>🧹 เวรทำความสะอาด:</strong> ${cleanStr}</div>
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr>
+            <th class="dash-th" style="width:50px;border-radius:6px 0 0 0">ที่</th>
+            <th class="dash-th">ชื่อ-สกุล</th>
+            <th class="dash-th" style="width:80px;border-radius:0 6px 0 0">สถานะ</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>`;
+  });
+  content.innerHTML=html;
+  showPage('page-dashboard');
+}
+
+function downloadHTML(){
+  const {totalP,totalL,totalA,totalN,subjects}=buildDashData();
+  const ts=new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
+  let subjectsHtml='';
+  subjects.forEach(({s,att,clean,p,l,a,n,dateStr,certStr,cleanNames,rows})=>{
+    let cleanStr=cleanNames.length?cleanNames.join(', '):'ยังไม่บันทึก';
+    let rowsHtml=rows.map(r=>{
+      let st=r.status==='-'?'ยังไม่เช็ค':r.status;
+      let color=r.status==='มา'?'#166534':r.status==='ลา'?'#854d0e':r.status==='ขาด'?'#991b1b':'#64748b';
+      let bg=r.status==='มา'?'#dcfce7':r.status==='ลา'?'#fef9c3':r.status==='ขาด'?'#fee2e2':'#f1f5f9';
+      return `<tr><td style="padding:6px 12px;border-bottom:1px solid #f1f5f9;font-size:13px;color:#94a3b8;font-weight:600">${r.num}</td>
+        <td style="padding:6px 12px;border-bottom:1px solid #f1f5f9;font-size:14px">${r.name}</td>
+        <td style="padding:6px 12px;border-bottom:1px solid #f1f5f9"><span style="background:${bg};color:${color};padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600">${st}</span></td></tr>`;
+    }).join('');
+    subjectsHtml+=`<div style="margin-bottom:2rem;break-inside:avoid">
+      <div style="background:#1a3a6b;color:white;border-radius:12px 12px 0 0;padding:12px 20px;font-weight:700;font-size:16px">${s.name} (${s.code}) — ${s.class}</div>
+      <div style="background:white;border-radius:0 0 12px 12px;padding:16px 20px;border:1px solid #e2e8f0;border-top:none">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-size:13px;color:#374151">
+          <span>📅 ${dateStr}</span><span>|</span><span>${certStr}</span>
+          <span>|</span><span>ผู้รับผิดชอบ: ${att.duty1Name||'-'} / ${att.duty2Name||'-'}</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <span style="background:#dcfce7;color:#166534;border-radius:8px;padding:6px 14px;font-weight:700;font-size:13px">มา ${p} คน</span>
+          <span style="background:#fef9c3;color:#854d0e;border-radius:8px;padding:6px 14px;font-weight:700;font-size:13px">ลา ${l} คน</span>
+          <span style="background:#fee2e2;color:#991b1b;border-radius:8px;padding:6px 14px;font-weight:700;font-size:13px">ขาด ${a} คน</span>
+          <span style="background:#f1f5f9;color:#64748b;border-radius:8px;padding:6px 14px;font-weight:700;font-size:13px">ยังไม่เช็ค ${n} คน</span>
+        </div>
+        <div style="font-size:13px;margin-bottom:12px;color:#374151">🧹 <strong>เวรทำความสะอาด:</strong> ${cleanStr}</div>
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr>
+            <th style="background:#1a3a6b;color:white;padding:8px 12px;font-size:13px;text-align:left;width:50px">ที่</th>
+            <th style="background:#1a3a6b;color:white;padding:8px 12px;font-size:13px;text-align:left">ชื่อ-สกุล</th>
+            <th style="background:#1a3a6b;color:white;padding:8px 12px;font-size:13px;text-align:left;width:90px">สถานะ</th>
+          </tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>`;
+  });
+
+  const html=`<!DOCTYPE html><html lang="th"><head><meta charset="UTF-8">
+<title>Dashboard - ห้องเรียนเคมีของเรา</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sarabun',sans-serif;background:#f0f4f8;padding:2rem;color:#1a202c}
+  @media print{body{background:white;padding:0.5rem}}
+</style></head><body>
+<div style="max-width:900px;margin:0 auto">
+  <div style="text-align:center;background:#1a3a6b;color:white;border-radius:16px;padding:2rem;margin-bottom:1.5rem">
+    <h1 style="font-size:1.6rem;font-weight:700;margin-bottom:4px">🧪 Dashboard ห้องเรียนเคมีของเรา</h1>
+    <p style="opacity:0.85;font-size:0.95rem">สรุปภาพรวม — พิมพ์เมื่อ ${ts}</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.5rem">
+    <div style="background:white;border-radius:12px;padding:1.25rem;text-align:center;border:1px solid #e2e8f0">
+      <div style="font-size:2rem;font-weight:700;color:#10b981">${totalP}</div><div style="font-size:13px;color:#64748b">มา (ทุกวิชา)</div>
+    </div>
+    <div style="background:white;border-radius:12px;padding:1.25rem;text-align:center;border:1px solid #e2e8f0">
+      <div style="font-size:2rem;font-weight:700;color:#eab308">${totalL}</div><div style="font-size:13px;color:#64748b">ลา (ทุกวิชา)</div>
+    </div>
+    <div style="background:white;border-radius:12px;padding:1.25rem;text-align:center;border:1px solid #e2e8f0">
+      <div style="font-size:2rem;font-weight:700;color:#ef4444">${totalA}</div><div style="font-size:13px;color:#64748b">ขาด (ทุกวิชา)</div>
+    </div>
+    <div style="background:white;border-radius:12px;padding:1.25rem;text-align:center;border:1px solid #e2e8f0">
+      <div style="font-size:2rem;font-weight:700;color:#94a3b8">${totalN}</div><div style="font-size:13px;color:#64748b">ยังไม่เช็ค</div>
+    </div>
+  </div>
+  ${subjectsHtml}
+</div>
+</body></html>`;
+
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='dashboard-chemistry-'+Date.now()+'.html';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function downloadCSV(){
+  const {subjects}=buildDashData();
+  let rows=[['รายวิชา','ชั้น','รหัสวิชา','วันที่','ที่','ชื่อ-สกุล','สถานะ','ผู้รับผิดชอบ1','เลขที่1','ผู้รับผิดชอบ2','เลขที่2','รับรองโดย','เวรทำความสะอาด']];
+  subjects.forEach(({s,att,clean,rows:studentRows})=>{
+    const date=(att.day&&att.month&&att.year)?att.day+' '+att.month+' '+att.year:'';
+    const cleanStr=[1,2,3].filter(i=>clean['name'+i]).map(i=>clean['name'+i]+' เลขที่'+clean['num'+i]).join(' | ');
+    studentRows.forEach(r=>{
+      rows.push([
+        s.name,s.class,s.code,date,r.num,r.name,
+        r.status==='-'?'ยังไม่เช็ค':r.status,
+        att.duty1Name||'',att.duty1Num||'',att.duty2Name||'',att.duty2Num||'',
+        att.certName||'',cleanStr
+      ]);
+    });
+  });
+  const BOM='\uFEFF';
+  const csv=BOM+rows.map(r=>r.map(c=>'"'+(String(c).replace(/"/g,'""'))+'"').join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='attendance-chemistry-'+Date.now()+'.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+loadState();
+buildHome();
+</script>
+</body>
+</html>
